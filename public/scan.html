@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Active Scans | Cosmic Watch</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Plus+Jakarta+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            background: #020617;
+            color: #f8fafc;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow: hidden;
+        }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Radar Scanning Animation */
+        .radar-line {
+            width: 50%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #6366f1);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-origin: left;
+            animation: scan 4s linear infinite;
+        }
+
+        @keyframes scan {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .data-stream {
+            mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent);
+        }
+    </style>
+</head>
+<body class="flex h-screen">
+
+    <aside class="w-20 lg:w-64 border-r border-white/5 flex flex-col py-8 bg-slate-900/50">
+        <div class="px-6 mb-10 flex items-center gap-3">
+            <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M11 3a1 1 0 10-2 0 1 1 0 002 0zM4.5 8.5a1 1 0 11-2 0 1 1 0 012 0zM21.5 15.5a1 1 0 11-2 0 1 1 0 012 0zM16 7a1 1 0 10-2 0 1 1 0 002 0zM21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </div>
+            <span class="hidden lg:block font-orbitron font-bold text-lg">COSMICWATCH</span>
+        </div>
+        <nav class="flex-1 px-4 space-y-2">
+            <a href="dashboard.html" class="flex items-center gap-4 p-3 rounded-xl text-slate-500 hover:bg-white/5 transition">
+                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+                <span class="hidden lg:block">Dashboard</span>
+            </a>
+            <a href="#" class="flex items-center gap-4 p-3 rounded-xl bg-indigo-600/10 text-indigo-400 border border-indigo-500/20">
+                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                <span class="hidden lg:block">Active Scans</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 flex flex-col p-6 overflow-hidden">
+        
+        <header class="flex justify-between items-center mb-6">
+            <div>
+                <h1 class="text-2xl font-orbitron font-bold">DEEP SCAN: SECTOR 7-G</h1>
+                <p class="text-xs text-indigo-400 font-mono">ENCRYPTED DATA LINK: STABLE</p>
+            </div>
+            <div class="flex gap-3">
+                <div class="px-4 py-2 glass-panel rounded-lg text-xs font-bold text-emerald-400 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span> SCANNER ONLINE
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 overflow-hidden">
+            
+            <div class="lg:col-span-8 glass-panel rounded-3xl relative overflow-hidden flex items-center justify-center border border-indigo-500/20">
+                <div id="trajectory-canvas" class="absolute inset-0 z-0"></div>
+
+                <div class="absolute inset-0 pointer-events-none border-[20px] border-slate-950/50 z-10"></div>
+                <div class="absolute top-10 left-10 z-20 space-y-2">
+                    <div class="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Scanning Range</div>
+                    <div class="text-xl font-orbitron font-bold">0.8 AU</div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-4 space-y-6 flex flex-col">
+                
+                <div class="glass-panel rounded-2xl p-6 space-y-4">
+                    <h3 class="font-orbitron text-xs font-bold text-indigo-400">TRAJECTORY PREDICTION</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between border-b border-white/5 pb-2">
+                            <span class="text-xs text-slate-500">Object Designation</span>
+                            <span class="text-xs font-bold">APOPHIS-92</span>
+                        </div>
+                        <div class="flex justify-between border-b border-white/5 pb-2">
+                            <span class="text-xs text-slate-500">Impact Probability</span>
+                            <span class="text-xs font-bold text-rose-500">0.00004%</span>
+                        </div>
+                        <div class="flex justify-between border-b border-white/5 pb-2">
+                            <span class="text-xs text-slate-500">Velocity (Rel)</span>
+                            <span class="text-xs font-bold">34.2 km/s</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-6 flex-1 flex flex-col overflow-hidden">
+                    <h3 class="font-orbitron text-xs font-bold mb-4">NEURAL SCAN LOG</h3>
+                    <div class="data-stream space-y-2 overflow-hidden text-[10px] font-mono text-emerald-500/70">
+                        <p>> Initializing Deep Space Radar...</p>
+                        <p>> Pinging Sector 7-G Arms...</p>
+                        <p>> Signal Return: 2.4s (Optimal)</p>
+                        <p>> Found Object [2024-KM] - Class: C</p>
+                        <p class="text-indigo-400">> Calculating intercept vectors...</p>
+                        <p>> [WARN] Solar interference detected</p>
+                        <p>> Auto-correcting telemetry data...</p>
+                        <p>> Object [2024-KM] is Stable.</p>
+                        <div id="dynamic-log" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <button class="w-full py-4 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold font-orbitron text-sm transition-all shadow-lg shadow-indigo-500/20">
+                    REQUEST ORBITAL STRIKE DATA
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- TRAJECTORY 3D LOGIC ---
+        const container = document.getElementById('trajectory-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        container.appendChild(renderer.domElement);
+
+        camera.position.set(5, 5, 10);
+        camera.lookAt(0, 0, 0);
+
+        // Planet (Earth)
+        const earth = new THREE.Mesh(
+            new THREE.SphereGeometry(1.5, 32, 32),
+            new THREE.MeshBasicMaterial({ color: 0x4f46e5, wireframe: true })
+        );
+        scene.add(earth);
+
+        // Grid for Trajectory
+        const grid = new THREE.GridHelper(20, 20, 0x1e1b4b, 0x1e1b4b);
+        scene.add(grid);
+
+        // Trajectory Path (Line)
+        const points = [];
+        for(let i = -10; i < 10; i++) {
+            points.push(new THREE.Vector3(i, Math.sin(i * 0.5) * 2, i * 0.5));
+        }
+        const pathGeometry = new THREE.BufferGeometry().setFromPoints(points);
+        const pathMaterial = new THREE.LineBasicMaterial({ color: 0xf43f5e, linewidth: 2 });
+        const pathLine = new THREE.Line(pathGeometry, pathMaterial);
+        scene.add(pathLine);
+
+        // Glowing Marker for Object
+        const marker = new THREE.Mesh(
+            new THREE.SphereGeometry(0.15, 16, 16),
+            new THREE.MeshBasicMaterial({ color: 0xffffff })
+        );
+        scene.add(marker);
+
+        // Dynamic Log Animation
+        const logBox = document.getElementById('dynamic-log');
+        const logLines = [
+            "Syncing with Kepler-12...",
+            "Decoding orbital harmonics...",
+            "Vector Alpha verified.",
+            "Tracking target 2024-KM...",
+            "Distance: 450,000 km",
+            "Gravity well scan complete."
+        ];
+
+        let lineIdx = 0;
+        setInterval(() => {
+            const p = document.createElement('p');
+            p.textContent = `> ${logLines[lineIdx % logLines.length]}`;
+            logBox.prepend(p);
+            if(logBox.children.length > 10) logBox.lastChild.remove();
+            lineIdx++;
+        }, 2000);
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = Date.now() * 0.001;
+            
+            // Move marker along the path
+            const idx = (Math.floor(t * 5) % points.length);
+            marker.position.copy(points[idx]);
+            
+            earth.rotation.y += 0.005;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+    </script>
+</body>
+</html>
